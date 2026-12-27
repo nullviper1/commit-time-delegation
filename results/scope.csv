@@ -1,0 +1,8 @@
+policy,ok,object,tenant,action,actor
+Bearer,1,1,0,0,1
+Role,1,1,0,0,1
+Exchange,1,0,0,0,0
+Offline,1,0,0,0,0
+Refresh,1,0,0,0,0
+Chain,1,0,0,0,0
+Outage,1,0,0,0,0

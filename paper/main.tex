@@ -1,0 +1,187 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs,amsmath,url,tikz}
+\makeatletter\let\rawinput\@@input\makeatother
+\usepackage[hidelinks]{hyperref}
+\rawinput ../results/numbers.tex
+\newcommand{\artifact}[1]{\rawinput ../results/#1.tex }
+\newcommand{\smalltab}{\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}}
+\title{\LARGE Execution-Time Authorization in Multi-Agent Systems\\
+\large Selective Revocation, Capability Attenuation and Confused-Deputy Resistance}
+\author{\IEEEauthorblockN{Adhitya (nullviper1)}\IEEEauthorblockA{Independent research \quad$\cdot$\quad December 2026}}
+\begin{document}
+\maketitle
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\begin{abstract}
+An operator cancels one branch of a queued workflow. Its sibling still has permission to finish. Can a short ticket lifetime protect both decisions? We replay \rjobs{} update delays from \rgraphs{} IT incidents on paired branches. Permissions and withdrawals are simulated. With withdrawal at one hour and expiry at four, \rboth{} graphs admit at least one withdrawn job and refuse at least one authorized job. Issuing fresh tickets on group changes reduces this overlap to 376 graphs. Online exchange and full chain checks agree when given equivalent current state. A half-hour interruption to that state costs 318 valid attempts under a fail-closed policy. A separate local benchmark checks signed commits and withdrawals against stored effects.
+\end{abstract}
+
+\section{One clock, two decisions}
+A scheduling agent queues two changes. The owner cancels the first and keeps the second. At the next retry both tickets are equally old. A gate that consults only age must return the same answer twice.
+
+Counting only prevented writes rewards a design that blocks both branches. Counting only throughput rewards a design that ignores withdrawal. We ask how often both errors arise \emph{in the same workflow}, and whether that answer survives a change in issuance time.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\draw[thick] (0,0)--(.9,0)--(1.45,.62)--(2.85,.62);
+\draw[thick, dashed] (2.85,.62)--(7.7,.62);
+\draw[thick] (.9,0)--(1.45,-.62)--(7.7,-.62);
+\draw (2.85,.45)--(2.85,.79);
+\draw (6.05,-.97)--(6.05,.94);
+\node[above] at (2.85,.82){Withdraw A};
+\node[above] at (6.05,.94){Expire both};
+\node[above] at (.36,0){Queue};
+\node[above] at (1.57,.62){A};
+\node[below] at (1.57,-.62){B};
+\fill (4.4,.62) circle(2pt);
+\node[below] at (4.4,.6){Stale allow};
+\draw[fill=white] (6.95,-.62) circle(2pt);
+\node[above] at (6.95,-.59){False denial};
+\node[below] at (2.85,-.91){60 min};
+\node[below] at (6.05,-.97){240 min};
+\end{tikzpicture}
+\caption{Illustrative batch. Dashes mark lost authority. A filled point shows a write still accepted by the ticket. The open point marks an authorized sibling refused after expiry. Spacing is schematic.}
+\end{figure}
+
+\section{Prior work and contribution}
+Zhu and Wang distinguish cutting authority at its origin from stopping delayed effects at a protected destination \cite{zhu}. Liu et al. separate receipt, enforcement and observed outcomes across gateways \cite{liu}. Zanzibar addresses causal ordering in distributed authorization \cite{pang}. We assume a smaller consistency boundary and hold the delay sequence fixed to count the cost to a surviving branch alongside exposure on a retired one.
+
+OAuth token exchange allows different choices about downstream revocation propagation \cite{rfc}. We include two exchange profiles. Their difference isolates a deployment choice. We make no claim that a token format alone solves selective withdrawal.
+
+\section{From incident histories to queued jobs}
+\subsection{Observed fields}
+We use the anonymized incident log of Amaral et al. \cite{uci}. Within an incident we sort updates by minute and then file order. We require known assignment groups, parseable times and at least one group change. Of \religible{} eligible incidents, we retain the first \rgraphs{} ranked by SHA-256 of the decimal seed 2026122704, a colon and the case identifier. This gives a graph fraction resolution of 0.05 percentage points.
+
+Each group run becomes a node. A transfer adds an edge to a fresh node, even when a previous group returns. Each update after the first contributes a job attached to its current run. We release only elapsed minutes and run depth. There are \rties{} adjacent equal-minute updates, including \rzero{} jobs at the origin minute. Maximum depth is \rmaxdepth{}. Median elapsed time is \rmedianage{} minutes. We use elapsed time as a proxy for waiting time.
+
+\subsection{Imposed authority}
+At time zero we materialize the entire path and admit two copies of each job. This uses future knowledge to define a fixed workload. Each copy has its own branch and business reference. The owner withdraws A at minute $c$ before any equal-time commit. B remains authorized indefinitely. Each job attempts one write at its observed offset $t$. A denial describes that attempt only. A retry may succeed.
+
+We obtain \rpaired{} attempts. A long case contributes more decisions but only one graph to each graph proportion.
+
+\subsection{Adversary and trust boundary}
+A caller may submit delayed work, repeat a reference, ask a deputy to substitute another object or present a different authenticated actor, operation or tenant. The caller cannot forge identity, edit the trusted clock or modify the grant store. We assume a trusted sink serializes state changes with the durable effect.
+
+\section{Policies and error accounting}
+\emph{Bearer} accepts a ticket for the tenant and operation before lifetime $L$. \emph{Role} (RBAC) accepts standing tenant and operation privileges without expiry. Both omit task binding to the original object and caller. These intentionally broad policies describe two configurations.
+
+\emph{Exchange} represents a scoped, actor-bound exchanged ticket. \emph{Offline} represents a prevalidated attenuated capability with the same scope. Both check age and bindings locally. \emph{Refresh} checks the branch at the sink. \emph{Chain} checks every grant on the path against current withdrawal state. \emph{Outage} applies the chain rule but refuses attempts during $[60,90)$ minutes. Online profiles assume successful renewal whenever state is available and permission remains.
+
+\begin{table}[!ht]
+\caption{Primary replay. FA counts accepted forbidden attempts. FD counts refused valid attempts. The last columns count affected graphs separately.}
+\smalltab
+\begin{tabular}{lrrrrrr}\toprule
+Policy&FA&FA \%&FD&FD \%&$G_{FA}$&$G_{FD}$\\\midrule
+\artifact{decisions}
+\bottomrule\end{tabular}
+\end{table}
+
+A withdrawal makes every A job with $t\ge c$ forbidden. For a fixed ticket the errors per paired timestamp are
+\begin{align}
+F_A(t)&=\mathbf{1}\{c\le t<L\},\\
+F_D(t)&=\mathbf{1}\{t\ge L\}(1+\mathbf{1}\{t<c\}).
+\end{align}
+The second term counts both refusals when expiry precedes withdrawal. For $t\ge c$ any age-only gate incurs exactly one error on the pair. Thus for $L\ge c$, extending lifetime trades one type of error for the other at constant total count. This identity depends on identical delays and equal weights. Real harm need not be symmetric.
+
+\section{Findings}
+\subsection{Where the failures coincide}
+At $c=60$ and $L=240$, there are \rforbidden{} forbidden and \rvalid{} legitimate jobs. The scoped offline ticket admits \rstale{} forbidden attempts and holds \rdenied{} legitimate ones. Its worst affected graph admits \rworst{} stale writes. Across all graphs the 95th percentile is \rpTailblast{}. This measure of blast radius assigns no monetary value to a write.
+
+Of the 619 graphs with stale accepts, \rboth{} also experience a false denial. Graph proportions for stale acceptance and false denial have descriptive 95\% percentile bands of \rstalelow{}--\rstalehigh{}\% and \rdeniedlow{}--\rdeniedhigh{}\%, respectively. We resampled whole graphs with replacement \rgraphs{} times using the registered seed. Dependence across incidents at the same organization can make the bands too narrow. Both registered zero-count nulls fail on this finite sample.
+
+\begin{table}[!ht]
+\caption{Sensitivity to withdrawal minute $c$ and lifetime $L$. Affected graph counts can overlap.}
+\smalltab
+\begin{tabular}{rrrrrr}\toprule
+$c$&$L$&FA&FD&$G_{FA}$&$G_{FD}$\\\midrule
+\artifact{sensitivity}
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Changing the clock}
+Matching lifetime to the withdrawal minute prevents every stale write in this design. It denies the corresponding surviving jobs. At a one-hour cut, extending lifetime to a day produces 2923 stale accepts and 7945 denials. Together they sum to the same \rforbidden{} errors as the four-hour profile.
+
+The batch assumption is strong. We added two exploratory clocks after the primary analysis. Transfer issues at the start of each new group run, including its first job. Update issues at the preceding event. Both check authority at issuance and cannot restore withdrawn work. Neither changes the withdrawal minute.
+
+\begin{table}[!ht]
+\caption{Exploratory reissue at a one-hour cut and four-hour lifetime. Both denotes overlap.}
+\smalltab
+\begin{tabular}{lrrrrr}\toprule
+Clock&FA&FD&Both&$G_{FA}$&$G_{FD}$\\\midrule
+\artifact{renewal}
+\bottomrule\end{tabular}
+\end{table}
+
+Update yields fewer denied attempts than Transfer yet spreads both problems across more graphs. Transfer can check at the exact instant of the first job in a new group. Update leaves a gap from the preceding event. Measuring only aggregate blocked work hides how widely the problems coexist.
+
+\subsection{Scope and availability}
+Online exchange and the chain agree on every ordinary attempt. Only the first grant is retired in the workload. A current branch lookup therefore carries all necessary information. A withdrawn interior grant would require additional state or propagation. Losing access to the state for half an hour holds 318 legitimate jobs across 222 graphs.
+
+\begin{table}[!ht]
+\caption{Probes at issuance with state available. One means permit. Each column after Valid changes only that binding.}
+\smalltab
+\begin{tabular}{lrrrrr}\toprule
+Policy&Valid&Object&Tenant&Action&Actor\\\midrule
+\artifact{scope}
+\bottomrule\end{tabular}
+\end{table}
+
+The broad profiles let a deputy use its ambient permission for a different object. Scoped profiles refuse the substitution even when authority is fresh. Scope and freshness answer different questions. These probes check specified predicates and do not estimate prevalence.
+
+\section{Bounded verification}
+We enumerate orders of six atomic events. These are withdrawal, commits for A and B, an A retry, loss of access and restoration. Restoration follows loss and retry follows the first A attempt. For each order we vary the withdrawn position on a three-link A path and the five probe conditions in Table IV. B has a disjoint path. The state machine records successful effects by reference. A failed attempt leaves the reference available for retry.
+
+A separate expectation uses event positions. A fresh effect requires an available sink, matching bindings, an authorized path and an unused reference. A B attempt must succeed whenever available. All \rschedules{} schedules, \rattempts{} attempts and \reffects{} effects matched these conditions. This checks serialized interleavings. A race inside an assumed atomic transition is outside the model.
+
+\section{What a signed commit costs}
+We exercised Agent Delegation Attestor \cite{engine} in fresh temporary stores. Each step removes one resource from the parent set until only the requested resource remains. After preparation, a local SDK call commits the request. An auditor reads back the stored effect. In the negative control an administrator first withdraws a grant near the middle. All \rcommits{} scheduled positive commits produced an effect. All \rcontrols{} withdrawn controls returned a withdrawal decision with no effect.
+
+\begin{table}[!ht]
+\caption{Signed commits by depth. Wall percentiles and mean CPU in microseconds. RSS in MiB. Rate in serial calls per timed second.}
+\smalltab\setlength{\tabcolsep}{2pt}
+\begin{tabular}{rrrrrrr}\toprule
+Depth&p50&p95&p99&CPU&RSS&Rate\\\midrule
+\artifact{engine}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\caption{Decision predicates only. Same units as Table V. Percentiles describe batch means per call. No signing, storage or network.}
+\smalltab\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrrr}\toprule
+Policy&p50&p95&p99&CPU&RSS&Rate\\\midrule
+\artifact{model}
+\bottomrule\end{tabular}
+\end{table}
+
+We warmed each depth once, then randomized depth order in each of 100 rounds. Timing covers the SDK commit call, excluding setup, preparation and inspection. The rate divides completed calls by summed timed intervals. The p95 rises from about 37 to 45 ms, while medians do not rise monotonically. Depth also changes initial resource count. These measurements cannot isolate signature cost.
+
+The predicate experiment times 100 batches of 1000 valid calls per policy after warmup, cycling through depths one to five. We use nearest ranks, process CPU time and maximum sampled resident memory on an AMD64 Windows 11 workstation running CPython 3.12.16. Coarse CPU ticks and concurrent workstation activity limit small differences. No language model runs in the benchmark. Token usage and model charges are zero, and there is no measured savings baseline.
+
+\section{Threats to Validity \& Failure Modes}
+This is one organization's history of human-managed incidents. Time since the first update can include days of inactivity. Minute ties obscure ordering. Filtering out missing groups and single-group cases selects more complex work. The synthetic branches intentionally weight retired and surviving jobs equally. Independent clocks, short queues or automatic retry could change the result.
+
+The online decision and oracle share a trusted state assumption. Zero errors there follow from the construction. A stale replica, a write outside the checked transaction, an omitted parent or a second destination that ignores the reference can break the argument. The local engine’s five-link limit is below the longest modeled path. Replay lifetimes are separate from engine credentials.
+
+\section{Reproduction}
+The \href{https://github.com/nullviper1/commit-time-delegation}{release repository} includes the registration, an amendment log, anonymous graphs, timing rows and SQL interval checks. Run \texttt{python scripts/reproduce\_paper.py} at its root. This regenerates tables from recorded measurements. Live timings vary. Checks are internal and the manuscript is a preprint.
+
+\section{Deployment \& Enterprise Assessment}
+Give each queued write a stable reference. Bind tenant, caller, operation and object when delegating. At the destination, order withdrawal and the write together. Test a surviving branch in the same run. Record refused valid attempts separately from duplicate suppression and reconcile ambiguous outcomes before retrying.
+
+\smallskip\noindent\textbf{Author.} Adhitya (nullviper1) maintains the open-source Agent Delegation Attestor reference engine at SecureOps AI Studio. Request an architectural audit, red-team validation or production deployment at \href{https://secureopsai.pages.dev/}{\texttt{secureopsai.pages.dev}}.
+\begin{thebibliography}{6}\footnotesize
+\bibitem{zhu} G. Zhu and C. Wang, \href{https://arxiv.org/abs/2609.21284}{\emph{Authorization Revocation for Long-Running AI Agents}}, 2026.
+\bibitem{liu} L. Liu, H. Yu and D. Zhang, \href{https://arxiv.org/abs/2610.15991}{\emph{Revocation Is Not Complete at Receipt}}, 2026.
+\bibitem{pang} R. Pang et al., \href{https://www.usenix.org/conference/atc19/presentation/pang}{\emph{Zanzibar: Google's Consistent, Global Authorization System}}, USENIX ATC, 2019.
+\bibitem{rfc} M. Jones et al., \href{https://www.rfc-editor.org/rfc/rfc8693}{\emph{OAuth 2.0 Token Exchange}}, RFC 8693, 2020, Sec.~2.1.
+\bibitem{uci} C. Amaral, M. Fantinato and S. Peres, \href{https://doi.org/10.24432/C57S4H}{\emph{Incident management process enriched event log}}, UCI, 2018.
+\bibitem{engine} nullviper1, \href{https://github.com/nullviper1/agent-delegation-attestor}{\emph{Agent Delegation Attestor}}, revision 149a464.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this preprint and the UCI source dataset."
+title: "Execution-Time Authorization in Multi-Agent Systems: Selective Revocation, Capability Attenuation and Confused-Deputy Resistance"
+type: software
+authors:
+  - name: "Adhitya (nullviper1)"
+version: 1.0.0
+repository-code: https://github.com/nullviper1/commit-time-delegation
+license: MIT
+preferred-citation:
+  type: report
+  title: "Execution-Time Authorization in Multi-Agent Systems: Selective Revocation, Capability Attenuation and Confused-Deputy Resistance"
+  authors:
+    - name: "Adhitya (nullviper1)"
+  year: 2026
+  version: 1.0.0
+  url: https://github.com/nullviper1/commit-time-delegation/releases/tag/v1.0.0

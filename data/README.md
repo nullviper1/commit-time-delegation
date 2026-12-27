@@ -1,0 +1,7 @@
+# Provenance and fields
+
+Claudio Amaral, Marcelo Fantinato and Sarajane Peres (2018). [Incident management process enriched event log](https://doi.org/10.24432/C57S4H). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted by Adhitya. The source creators do not endorse this study.
+
+Download the [original ZIP](https://archive.ics.uci.edu/static/public/498/incident+management+process+enriched+event+log.zip). Run `python scripts/extract.py path/to/uci.zip` at the repository root. The script checks SHA-256, excludes any case with missing group or invalid update time, requires a group change, retains source order for ties and ranks cases by seeded hash. graphs.json is the CC BY 4.0 adaptation. Each anonymous case lists [elapsed minutes, cumulative group runs] after the first event. Repeated groups after a transfer start fresh runs. No identifiers or absolute dates are distributed.
+
+engine.csv and model.csv are original observations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit Adhitya (nullviper1). Wall and CPU fields are nanoseconds per observation, RSS is process resident bytes after the timed section. A model observation covers 1,000 calls. A signed observation covers one SDK commit call. The harness checks the receipt and stored effect before emitting the row. Withdrawn controls are excluded from successful commit percentiles. CPU timer granularity produces zeros. No secret keys, request bodies or identities are retained.
