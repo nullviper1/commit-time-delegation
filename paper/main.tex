@@ -52,7 +52,7 @@ Counting only prevented writes rewards a design that blocks both branches. Count
 \section{Prior work and contribution}
 Zhu and Wang distinguish cutting authority at its origin from stopping delayed effects at a protected destination \cite{zhu}. Liu et al. separate receipt, enforcement and observed outcomes across gateways \cite{liu}. Zanzibar addresses causal ordering in distributed authorization \cite{pang}. We assume a smaller consistency boundary and hold the delay sequence fixed to count the cost to a surviving branch alongside exposure on a retired one.
 
-OAuth token exchange allows different choices about downstream revocation propagation \cite{rfc}. We include two exchange profiles. Their difference isolates a deployment choice. We make no claim that a token format alone solves selective withdrawal.
+OAuth token exchange allows different choices about downstream revocation propagation \cite{rfc}. We include two exchange profiles, \emph{Exchange}, validated locally, and \emph{Refresh}, an online exchange checked against branch status at the sink. Their difference isolates a deployment choice. We make no claim that a token format alone solves selective withdrawal.
 
 \section{From incident histories to queued jobs}
 \subsection{Observed fields}
