@@ -172,10 +172,10 @@ The online decision and oracle share a trusted state assumption. Zero errors the
 \section{Reproduction}
 The \href{https://github.com/nullviper1/commit-time-delegation}{release repository} includes the registration, an amendment log, anonymous graphs, timing rows and SQL interval checks. Run \texttt{python scripts/reproduce\_paper.py} at its root. This regenerates tables from recorded measurements. Live timings vary. Checks are internal and the manuscript is a preprint.
 
-\section{Deployment \& Enterprise Assessment}
+\section{Deployment notes}
 Give each queued write a stable reference. Bind tenant, caller, operation and object when delegating. At the destination, order withdrawal and the write together. Test a surviving branch in the same run. Record refused valid attempts separately from duplicate suppression and reconcile ambiguous outcomes before retrying.
 
-\smallskip\noindent\textbf{Author.} Adhitya (nullviper1) maintains the open-source Agent Delegation Attestor reference engine at SecureOps AI Studio. Request an architectural audit, red-team validation or production deployment at \href{https://secureopsai.pages.dev/}{\texttt{secureopsai.pages.dev}}.
+\smallskip\noindent\textbf{Author.} Adhitya (nullviper1) maintains the open-source Agent Delegation Attestor reference engine used in Section VII.
 \begin{thebibliography}{6}\footnotesize
 \bibitem{zhu} G. Zhu and C. Wang, \href{https://arxiv.org/abs/2609.21284}{\emph{Authorization Revocation for Long-Running AI Agents}}, 2026.
 \bibitem{liu} L. Liu, H. Yu and D. Zhang, \href{https://arxiv.org/abs/2610.15991}{\emph{Revocation Is Not Complete at Receipt}}, 2026.
