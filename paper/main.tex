@@ -6,10 +6,11 @@
 \usepackage[hidelinks]{hyperref}
 \rawinput ../results/numbers.tex
 \newcommand{\artifact}[1]{\rawinput ../results/#1.tex }
-\newcommand{\smalltab}{\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}}
+\newcommand{\smalltab}{\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}}
 \title{\LARGE Execution-Time Authorization in Multi-Agent Systems\\
 \large Selective Revocation, Capability Attenuation and Confused-Deputy Resistance}
 \author{\IEEEauthorblockN{Adhitya (nullviper1)}\IEEEauthorblockA{Independent research \quad$\cdot$\quad December 2026}}
+\linespread{0.975}
 \begin{document}
 \maketitle
 \setlength{\intextsep}{6pt plus 1pt minus 1pt}
@@ -18,7 +19,7 @@
 \setlength{\abovedisplayskip}{3pt}
 \setlength{\belowdisplayskip}{3pt}
 \begin{abstract}
-An operator cancels one branch of a queued workflow. Its sibling still has permission to finish. Can a short ticket lifetime protect both decisions? We replay \rjobs{} update delays from \rgraphs{} IT incidents on paired branches. Permissions and withdrawals are simulated. With withdrawal at one hour and expiry at four, \rboth{} graphs admit at least one withdrawn job and refuse at least one authorized job. Issuing fresh tickets on group changes reduces this overlap to 376 graphs. Online exchange and full chain checks agree when given equivalent current state. A half-hour interruption to that state costs 318 valid attempts under a fail-closed policy. A separate local benchmark checks signed commits and withdrawals against stored effects.
+An operator cancels one branch of a queued workflow. Its sibling still has permission to finish. Can a short ticket lifetime protect both decisions? We replay \rjobs{} update delays from \rgraphs{} human-managed IT incidents on paired branches. Permissions and withdrawals are simulated, and no agents run. The median delay is about 56 hours. With withdrawal at one hour and expiry at four, \rboth{} graphs admit at least one withdrawn job and refuse at least one authorized job. In two exploratory reissue rules added after the main run, issuing at group changes lowers this overlap to 376 graphs, while issuing at each preceding update raises it to 631. Online exchange and full chain checks agree when given equivalent current state. A half-hour interruption to that state costs 318 valid attempts under a fail-closed policy. A separate local benchmark checks signed commits and withdrawals against stored effects.
 \end{abstract}
 
 \section{One clock, two decisions}
@@ -28,7 +29,7 @@ Counting only prevented writes rewards a design that blocks both branches. Count
 
 \begin{figure}[!ht]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\begin{tikzpicture}[x=1cm,y=.75cm,font=\footnotesize]
 \draw[thick] (0,0)--(.9,0)--(1.45,.62)--(2.85,.62);
 \draw[thick, dashed] (2.85,.62)--(7.7,.62);
 \draw[thick] (.9,0)--(1.45,-.62)--(7.7,-.62);
@@ -52,6 +53,8 @@ Counting only prevented writes rewards a design that blocks both branches. Count
 \section{Prior work and contribution}
 Zhu and Wang distinguish cutting authority at its origin from stopping delayed effects at a protected destination \cite{zhu}. Liu et al. separate receipt, enforcement and observed outcomes across gateways \cite{liu}. Zanzibar addresses causal ordering in distributed authorization \cite{pang}. We assume a smaller consistency boundary and hold the delay sequence fixed to count the cost to a surviving branch alongside exposure on a retired one.
 
+We registered two predictions before the run. H1: a four-hour lifetime with a one-hour withdrawal produces both stale writes and false denials, against a null of zero affected graphs for each. H2: online exchange and online chain checks decide alike given equivalent state. Both are deterministic comparisons on this sample, not population tests.
+
 OAuth token exchange allows different choices about downstream revocation propagation \cite{rfc}. We include two exchange profiles, \emph{Exchange}, validated locally, and \emph{Refresh}, an online exchange checked against branch status at the sink. Their difference isolates a deployment choice. We make no claim that a token format alone solves selective withdrawal.
 
 \section{From incident histories to queued jobs}
@@ -71,7 +74,7 @@ A caller may submit delayed work, repeat a reference, ask a deputy to substitute
 \section{Policies and error accounting}
 \emph{Bearer} accepts a ticket for the tenant and operation before lifetime $L$. \emph{Role} (RBAC) accepts standing tenant and operation privileges without expiry. Both omit task binding to the original object and caller. These intentionally broad policies describe two configurations.
 
-\emph{Exchange} represents a scoped, actor-bound exchanged ticket. \emph{Offline} represents a prevalidated attenuated capability with the same scope. Both check age and bindings locally. \emph{Refresh} checks the branch at the sink. \emph{Chain} checks every grant on the path against current withdrawal state. \emph{Outage} applies the chain rule but refuses attempts during $[60,90)$ minutes. Online profiles assume successful renewal whenever state is available and permission remains.
+\emph{Exchange} represents a scoped, actor-bound exchanged ticket. \emph{Offline} represents a prevalidated attenuated capability with the same scope. Both check age and bindings locally. \emph{Refresh} checks the branch at the sink. \emph{Chain} checks every grant on the path against current withdrawal state. \emph{Outage} applies the chain rule but refuses attempts during $[60,90)$ minutes. Online profiles assume successful renewal whenever state is available and permission remains. In the primary replay \emph{Bearer}, \emph{Exchange} and \emph{Offline} apply the same age test, so their identical counts follow by construction and are not independent evidence.
 
 \begin{table}[!ht]
 \caption{Primary replay. FA counts accepted forbidden attempts. FD counts refused valid attempts. The last columns count affected graphs separately.}
@@ -93,7 +96,7 @@ The second term counts both refusals when expiry precedes withdrawal. For $t\ge 
 \subsection{Where the failures coincide}
 At $c=60$ and $L=240$, there are \rforbidden{} forbidden and \rvalid{} legitimate jobs. The scoped offline ticket admits \rstale{} forbidden attempts and holds \rdenied{} legitimate ones. Its worst affected graph admits \rworst{} stale writes. Across all graphs the 95th percentile is \rpTailblast{}. This measure of blast radius assigns no monetary value to a write.
 
-Of the 619 graphs with stale accepts, \rboth{} also experience a false denial. Graph proportions for stale acceptance and false denial have descriptive 95\% percentile bands of \rstalelow{}--\rstalehigh{}\% and \rdeniedlow{}--\rdeniedhigh{}\%, respectively. We resampled whole graphs with replacement \rgraphs{} times using the registered seed. Dependence across incidents at the same organization can make the bands too narrow. Both registered zero-count nulls fail on this finite sample.
+Of the 619 graphs with stale accepts, \rboth{} also experience a false denial. Graph proportions for stale acceptance and false denial have descriptive 95\% percentile bands of \rstalelow{}--\rstalehigh{}\% and \rdeniedlow{}--\rdeniedhigh{}\%, respectively. We resampled whole graphs with replacement \rgraphs{} times using the registered seed. Dependence across incidents at the same organization can make the bands too narrow. Both H1 nulls fail on this finite sample.
 
 \begin{table}[!ht]
 \caption{Sensitivity to withdrawal minute $c$ and lifetime $L$. Affected graph counts can overlap.}
@@ -135,7 +138,7 @@ Policy&Valid&Object&Tenant&Action&Actor\\\midrule
 The broad profiles let a deputy use its ambient permission for a different object. Scoped profiles refuse the substitution even when authority is fresh. Scope and freshness answer different questions. These probes check specified predicates and do not estimate prevalence.
 
 \section{Bounded verification}
-We enumerate orders of six atomic events. These are withdrawal, commits for A and B, an A retry, loss of access and restoration. Restoration follows loss and retry follows the first A attempt. For each order we vary the withdrawn position on a three-link A path and the five probe conditions in Table IV. B has a disjoint path. The state machine records successful effects by reference. A failed attempt leaves the reference available for retry.
+We enumerate orders of six atomic events against the chain rule only. These are withdrawal, commits for A and B, an A retry, loss of access and restoration. Restoration follows loss and retry follows the first A attempt. For each order we vary the withdrawn position on a three-link A path and the five probe conditions in Table IV. B has a disjoint path. The state machine records successful effects by reference. A failed attempt leaves the reference available for retry.
 
 A separate expectation uses event positions. A fresh effect requires an available sink, matching bindings, an authorized path and an unused reference. A B attempt must succeed whenever available. All \rschedules{} schedules, \rattempts{} attempts and \reffects{} effects matched these conditions. This checks serialized interleavings. A race inside an assumed atomic transition is outside the model.
 
@@ -165,7 +168,7 @@ We warmed each depth once, then randomized depth order in each of 100 rounds. Ti
 The predicate experiment times 100 batches of 1000 valid calls per policy after warmup, cycling through depths one to five. We use nearest ranks, process CPU time and maximum sampled resident memory on an AMD64 Windows 11 workstation running CPython 3.12.16. Coarse CPU ticks and concurrent workstation activity limit small differences. No language model runs in the benchmark. Token usage and model charges are zero, and there is no measured savings baseline.
 
 \section{Threats to Validity \& Failure Modes}
-This is one organization's history of human-managed incidents. Time since the first update can include days of inactivity. Minute ties obscure ordering. Filtering out missing groups and single-group cases selects more complex work. The synthetic branches intentionally weight retired and surviving jobs equally. Independent clocks, short queues or automatic retry could change the result.
+This is one organization's history of human-managed incidents. Time since the first update can include days of inactivity: 9695 of the \rjobs{} jobs run at least four hours after origin. The high denial counts therefore describe these incident gaps, not typical agent queue delays. Minute ties obscure ordering. Filtering out missing groups and single-group cases selects more complex work. The synthetic branches intentionally weight retired and surviving jobs equally. Independent clocks, short queues or automatic retry could change the result.
 
 The online decision and oracle share a trusted state assumption. Zero errors there follow from the construction. A stale replica, a write outside the checked transaction, an omitted parent or a second destination that ignores the reference can break the argument. The local engine’s five-link limit is below the longest modeled path. Replay lifetimes are separate from engine credentials.
 
@@ -176,7 +179,7 @@ The \href{https://github.com/nullviper1/commit-time-delegation}{release reposito
 Give each queued write a stable reference. Bind tenant, caller, operation and object when delegating. At the destination, order withdrawal and the write together. Test a surviving branch in the same run. Record refused valid attempts separately from duplicate suppression and reconcile ambiguous outcomes before retrying.
 
 \smallskip\noindent\textbf{Author.} Adhitya (nullviper1) maintains the open-source Agent Delegation Attestor reference engine used in Section VII.
-\begin{thebibliography}{6}\footnotesize
+\begin{thebibliography}{6}\scriptsize
 \bibitem{zhu} G. Zhu and C. Wang, \href{https://arxiv.org/abs/2609.21284}{\emph{Authorization Revocation for Long-Running AI Agents}}, 2026.
 \bibitem{liu} L. Liu, H. Yu and D. Zhang, \href{https://arxiv.org/abs/2610.15991}{\emph{Revocation Is Not Complete at Receipt}}, 2026.
 \bibitem{pang} R. Pang et al., \href{https://www.usenix.org/conference/atc19/presentation/pang}{\emph{Zanzibar: Google's Consistent, Global Authorization System}}, USENIX ATC, 2019.

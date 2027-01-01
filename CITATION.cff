@@ -4,7 +4,7 @@ title: "Execution-Time Authorization in Multi-Agent Systems: Selective Revocatio
 type: software
 authors:
   - name: "Adhitya (nullviper1)"
-version: 1.0.2
+version: 1.0.3
 repository-code: https://github.com/nullviper1/commit-time-delegation
 license: MIT
 preferred-citation:
@@ -13,5 +13,5 @@ preferred-citation:
   authors:
     - name: "Adhitya (nullviper1)"
   year: 2026
-  version: 1.0.2
-  url: https://github.com/nullviper1/commit-time-delegation/releases/tag/v1.0.2
+  version: 1.0.3
+  url: https://github.com/nullviper1/commit-time-delegation/releases/tag/v1.0.3
